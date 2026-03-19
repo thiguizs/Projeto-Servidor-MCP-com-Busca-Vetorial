@@ -1,0 +1,6 @@
+mcp
+pydantic[email]
+sqlalchemy
+sentence-transformers
+faiss-cpu
+numpy
