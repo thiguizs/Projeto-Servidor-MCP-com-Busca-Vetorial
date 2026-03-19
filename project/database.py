@@ -13,7 +13,7 @@ engine = create_engine(  #engine vai servir para "traduzir" o codigo
                                             #esse comando é essencial para servidores MCP, ele ajuda a varia requisições chegarem ao mesmo tempo
 )
 
-Sesseiolocal= sessionmaker(autocommit=False, autoflush=False, bind=engine) # isso vai servir só pra ter um controle, para abrir e fecar sessões para cada usuario
+SessionLocal= sessionmaker(autocommit=False, autoflush=False, bind=engine) # isso vai servir só pra ter um controle, para abrir e fecar sessões para cada usuario
 
 Base = declarative_base()
 
@@ -37,3 +37,43 @@ def init_db():
     
     Base.metadata.create_all(bind=engine)
     logging.info("Banco de dados de Thiago(eu mesmo:)) iniciado")
+    
+
+def criaruserdb(name:str, email:str, description:str) -> int:
+    #funçao pra salvar o usuario no banco de dados e retornar o id gerado
+    
+    db = Sessionlocal() # iniciar o banco de dados
+    try:
+        novo_user = DBuser(name=name, email=email, description=description)
+        db.add(novo_user)# serve para adicionar um novo usuario
+        db.commit() # salvar esse novo usuario
+        db.refresh(novo_user) # serve para atualizar
+        return novo_user.id
+    
+    except Excepition as e:
+        db.roolback()
+        logger.error(f"error ao salvar o usuario{e}") #tratamento de error
+        raise e
+    
+    finally:
+        db.close() # fechar o banco de dados
+        
+def buscar_userid(user_id:int) -> dict:
+    # essa função server para buscar o id de usuario e retornar um dicionario
+    
+    db = Sessionlocal() # iniciar o banco de dados
+    try:
+        usuario = db.query(DBuser).filter(DBuser.id == user_id).first() # aqui funciona igual o select, basicamente se fosse com sql
+                                                                        # seria assim "SELECT * FROM user WHERE id = user_id LIMIT 1;"
+
+        if usuario: # usuario retornar true
+            return{
+                "id": usuario.id,
+                "name": usuario.name,   #caso ache, retorne essas informações
+                "email": usuario.email,
+                "description": usuario.description
+            }
+        return None
+    
+    finally:
+        db.close() #fechar o banco de dados

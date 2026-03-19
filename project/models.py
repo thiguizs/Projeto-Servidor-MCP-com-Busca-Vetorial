@@ -12,3 +12,10 @@ class userreposta(BaseModel):
     name: str
     email: EmailStr     #esquema para validar a reposta e enviarmos novamente
     description: str
+
+class UserSearchResponse(BaseModel):
+    id: int
+    name: str
+    email: EmailStr
+    description: str
+    score: float # O FAISS vai nos dar essa pontuação
