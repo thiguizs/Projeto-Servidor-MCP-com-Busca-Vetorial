@@ -5,7 +5,6 @@ class usercriar(BaseModel):
     name: str
     email: EmailStr     #esquema Mais Ou Menos Simples Para Validação De Dados De Criação Do Usuario
     description: str
-
  
 class userreposta(BaseModel):
     id:str # vai ser nossa primary key(para filtragem)
